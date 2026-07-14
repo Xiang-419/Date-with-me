@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✧ 约会邀请 ✧</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--sky1:#a8d8ea;--sky2:#87ceeb;--grass:#7cb342;--grass-dk:#558b2f;--purple:#7b68ee;--blue:#6495ed;--pink:#ffb6c1;--white:#fff;--dark:#2c3e50;--card:#fff8dc;--shadow:rgba(0,0,0,.2);--wood:#8b4513;--wood-lt:#a0522d}
+html,body{cursor:none;width:100%;height:100%;overflow:hidden;color:var(--dark)}
+/* Squared pixel font */
+.pf{font-family:'ZCOOL QingKe HuangYou','Press Start 2P',monospace;transform:scaleY(.78);transform-origin:bottom;display:inline-block;letter-spacing:.04em}
+.page{position:fixed;top:0;left:0;width:100%;height:100%;display:none;z-index:1}
+.page.active{display:block;z-index:10}
+.scene{position:relative;width:100%;height:100vh;overflow:hidden}
+.sky{position:absolute;top:0;left:0;width:100%;height:60%;background:linear-gradient(180deg,var(--sky1),var(--sky2))}
+.grass{position:absolute;bottom:0;left:0;width:100%;height:40%;background:var(--grass);image-rendering:pixelated}
+.grass::before{content:'';position:absolute;top:0;left:0;width:100%;height:12px;background:repeating-linear-gradient(90deg,var(--grass-dk) 0px,var(--grass-dk) 16px,transparent 16px,transparent 32px);image-rendering:pixelated}
+.cloud{position:absolute;background:var(--white);image-rendering:pixelated;opacity:.8}
+.cloud::before,.cloud::after{content:'';position:absolute;background:var(--white)}
+.cloud1{top:15%;left:10%;width:80px;height:30px}.cloud1::before{top:-15px;left:20px;width:40px;height:30px}.cloud1::after{top:-10px;left:50px;width:25px;height:20px}
+.cloud2{top:25%;right:15%;width:60px;height:25px}.cloud2::before{top:-12px;left:15px;width:30px;height:25px}.cloud2::after{top:-8px;right:10px;width:20px;height:18px}
+.content{position:relative;z-index:10;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:50px 20px 20px;overflow-y:auto}
+.content::-webkit-scrollbar{display:none}.content{-ms-overflow-style:none;scrollbar-width:none}
+.pixel-card{background:var(--card);border:6px solid var(--dark);box-shadow:8px 8px 0 var(--shadow);padding:30px 40px;max-width:750px;width:100%;image-rendering:pixelated;text-align:center;position:relative}
+.pixel-card.large{max-width:900px}.pixel-card.poster-card{max-width:650px}
+.pixel-card::before{content:'';position:absolute;top:-3px;left:-3px;right:-3px;height:6px;background:repeating-linear-gradient(90deg,var(--purple) 0px,var(--purple) 8px,var(--pink) 8px,var(--pink) 16px,var(--blue) 16px,var(--blue) 24px)}
+.title{font-size:30px;margin-bottom:25px;color:var(--dark);text-shadow:2px 2px 0 rgba(0,0,0,.15)}
+.subtitle{font-size:22px;margin-bottom:20px;color:var(--dark)}
+.invite-text{font-size:34px;color:var(--white);text-shadow:3px 3px 0 var(--dark),0 0 20px rgba(100,149,237,.5);margin-bottom:20px;text-align:center}
+.sub-text{font-size:16px;color:var(--white);text-shadow:2px 2px 0 var(--dark),0 0 10px rgba(123,104,238,.4);margin-bottom:30px;text-align:center}
+.door-wrap{width:180px;height:250px;margin:20px auto;position:relative;transition:transform 1s cubic-bezier(.4,0,.2,1),opacity 1s}
+.door-wrap.zooming{transform:scale(15) rotate(5deg);opacity:0}
+.door{width:100%;height:100%;background:var(--wood);border:6px solid var(--dark);position:relative;image-rendering:pixelated}
+.door-panel{position:absolute;top:20px;left:20px;right:20px;bottom:20px;background:var(--wood-lt);border:3px solid var(--dark)}
+.door-knob{position:absolute;right:30px;top:50%;width:20px;height:20px;background:#ffd700;border:3px solid var(--dark);border-radius:50%}
+.door-vines{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;image-rendering:pixelated}
+.pixel-btn{font-size:16px;padding:12px 28px;border:4px solid var(--dark);background:var(--white);color:var(--dark);cursor:none;image-rendering:pixelated;box-shadow:4px 4px 0 var(--shadow);transition:all .1s;margin-top:20px;text-shadow:1px 1px 0 rgba(0,0,0,.1)}
+.pixel-btn:hover{background:var(--blue);color:var(--white);transform:translate(2px,2px);box-shadow:2px 2px 0 var(--shadow)}
+.pixel-btn.small{font-size:14px;padding:10px 20px;margin-top:10px}
+.accept-btn{position:fixed;z-index:1000;font-size:18px;padding:18px 36px;border:4px solid var(--dark);background:var(--pink);color:var(--dark);cursor:none;image-rendering:pixelated;box-shadow:4px 4px 0 var(--shadow);pointer-events:auto;text-shadow:1px 1px 0 rgba(0,0,0,.1);transition:none;animation:wiggle .5s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.reject-btn{font-size:14px;padding:10px 24px;border:4px solid var(--dark);background:var(--white);color:var(--dark);cursor:none;image-rendering:pixelated;opacity:.6;margin-top:20px}
+.date-picker{display:flex;gap:24px;justify-content:center;align-items:flex-end;margin:30px 0;flex-wrap:wrap}
+.date-group{display:flex;flex-direction:column;align-items:center;gap:10px}
+.date-label{font-family:'Press Start 2P',monospace;font-size:12px;color:var(--dark);text-shadow:2px 2px 0 var(--purple)}
+.date-select{font-size:20px;padding:14px 24px;border:4px solid var(--dark);background:var(--white);color:var(--dark);cursor:none;image-rendering:pixelated;min-width:110px;box-shadow:4px 4px 0 var(--shadow);appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%232c3e50' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+.date-select:focus{outline:none;background:var(--blue);color:var(--white)}
+.activities-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin:25px 0}
+.activity-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:3px solid var(--dark);background:var(--white);cursor:none;image-rendering:pixelated;box-shadow:3px 3px 0 var(--shadow);transition:all .15s;user-select:none}
+.activity-item:hover{background:#f0f8ff;transform:translateY(-3px);box-shadow:3px 6px 0 var(--shadow)}
+.activity-item.selected{background:var(--pink);border-color:var(--purple);box-shadow:3px 3px 0 var(--purple);transform:scale(1.02)}
+.activity-icon{font-size:28px;image-rendering:pixelated;flex-shrink:0}
+.activity-text{font-size:16px;color:var(--dark);font-weight:500}
+.custom-input-wrap{display:flex;gap:10px;align-items:center;margin:20px 0;justify-content:center}
+.diy-label{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--purple);text-shadow:1px 1px 0 var(--pink)}
+.custom-input-wrap input{flex:1;max-width:400px;font-size:16px;padding:12px 16px;border:3px solid var(--dark);background:var(--white);cursor:none;box-shadow:3px 3px 0 var(--shadow)}
+.custom-input-wrap input:focus{outline:none;background:#f0f8ff;border-color:var(--purple)}
+/* === POSTER === */
+.poster-header{font-family:'Press Start 2P',monospace;font-size:14px;color:var(--purple);margin-bottom:20px;text-shadow:2px 2px 0 var(--pink);letter-spacing:2px}
+.poster-date{font-family:'Press Start 2P',monospace;font-size:24px;color:var(--purple);margin:20px 0;text-shadow:0 0 15px rgba(123,104,238,.6),2px 2px 0 rgba(0,0,0,.1)}
+.poster-season{font-size:28px;color:var(--blue);margin:20px 0;text-shadow:0 0 12px rgba(100,149,237,.4)}
+.poster-divider{width:80%;height:4px;margin:20px auto;background:repeating-linear-gradient(90deg,var(--purple) 0px,var(--purple) 8px,transparent 8px,transparent 16px,var(--pink) 16px,var(--pink) 24px);image-rendering:pixelated}
+.poster-label{font-size:20px;margin:20px 0;font-weight:bold;text-shadow:1px 1px 0 var(--pink)}
+.poster-activities{display:flex;flex-wrap:wrap;gap:15px;justify-content:center;margin:20px 0}
+.poster-activity-icon{font-size:48px;image-rendering:pixelated;animation:pop-in .4s ease backwards;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.2))}
+@keyframes pop-in{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.poster-footer{font-family:'Press Start 2P',monospace;font-size:8px;color:#999;margin-top:20px;letter-spacing:1px}
+/* Poster scene */
+.poster-scene{position:relative;width:100%;height:300px;margin:20px 0}
+.poster-couple{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end}
+.poster-person{width:55px;height:110px;image-rendering:pixelated;position:relative}
+.poster-couple .poster-person:nth-child(1){margin-right:-12px;z-index:2}
+.poster-couple .poster-person:nth-child(2){margin-left:-12px;z-index:1}
+.poster-orbit{position:absolute;bottom:20px;left:50%;width:200px;height:100px;transform:translateX(-50%)}
+.poster-orbit-animal{position:absolute;width:24px;height:24px;image-rendering:pixelated;left:50%;top:50%;margin:-12px 0 0 -12px}
+/* Gather animation: animals fly in from random positions */
+.poster-orbit-animal.gathering{transition:all 1.2s cubic-bezier(.34,1.56,.64,1)}
+.share-section{margin-top:30px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.share-box{display:flex;gap:10px;margin-top:10px}
+.share-box input{font-family:'Press Start 2P',monospace;font-size:10px;padding:10px;border:3px solid var(--dark);background:var(--white);width:320px;box-shadow:3px 3px 0 var(--shadow)}
+/* Walking sprites */
+#walkers{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:15;overflow:hidden}
+.walker{position:absolute;image-rendering:pixelated}
+.walker.ground-right{animation:walkRight 25s linear infinite}
+.walker.ground-left{animation:walkLeft 30s linear infinite}
+.walker.fly-zigzag{animation:flyZigzag 20s ease-in-out infinite}
+.walker.fly-diagonal{animation:flyDiagonal 35s linear infinite}
+@keyframes walkRight{from{transform:translateX(-60px)}to{transform:translateX(calc(100vw + 60px))}}
+@keyframes walkLeft{from{transform:translateX(calc(100vw + 60px)) scaleX(-1)}to{transform:translateX(-60px) scaleX(-1)}}
+@keyframes flyZigzag{0%{transform:translateX(-60px) translateY(0)}25%{transform:translateX(25vw) translateY(-80px)}50%{transform:translateX(50vw) translateY(-40px)}75%{transform:translateX(75vw) translateY(-100px)}100%{transform:translateX(calc(100vw + 60px)) translateY(-60px)}}
+@keyframes flyDiagonal{0%{transform:translateX(calc(100vw + 60px)) translateY(-50px)}100%{transform:translateX(-60px) translateY(150px)}}
+.corner-deco{position:absolute;font-family:'Press Start 2P',monospace;font-size:14px;color:var(--purple);text-shadow:0 0 8px var(--purple);opacity:.6}
+.corner-deco.tl{top:8px;left:10px}.corner-deco.tr{top:8px;right:10px}.corner-deco.bl{bottom:8px;left:10px}.corner-deco.br{bottom:8px;right:10px}
+.cal-day{background:var(--white);border:3px solid var(--dark);padding:8px;min-height:80px;cursor:pointer;transition:all .15s;image-rendering:pixelated;box-shadow:2px 2px 0 var(--shadow);position:relative;}
+.cal-day:hover{background:#f0f8ff;transform:translateY(-2px);box-shadow:2px 4px 0 var(--shadow);}
+.cal-day.has-schedule{background:var(--pink);border-color:var(--purple);}
+.cal-day .day-num{font-size:14px;font-weight:bold;color:var(--dark);}
+.cal-day .activity-icons{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px;}
+.cal-day .activity-icons span{font-size:14px;}
+.cal-day-empty{background:rgba(255,255,255,0.3);border:2px dashed rgba(0,0,0,0.1);min-height:80px;}
+.cal-day.deleting{animation:shrinkOut 0.3s forwards;}
+@keyframes shrinkOut{to{transform:scale(0);opacity:0;}}
+</style>
+</head>
+<body id="app-body">
+<script>
+// Check for old share links - show 404 (synchronous)
+if(new URLSearchParams(location.search).has('share')){
+  document.write('<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:monospace;background:#1a0a2e;color:#fff;text-align:center;"><h1 style="font-size:48px;margin-bottom:20px;">404</h1><p style="font-size:24px;margin-bottom:30px;">页面不存在</p><p style="font-size:16px;opacity:0.7;">该链接已失效，请联系对方重新获取邀请链接~</p></div>');
+  document.body.style.cursor='default';
+}
+</script>
+<canvas id="cursor" width="48" height="48" style="position:fixed;pointer-events:none;z-index:99999;image-rendering:pixelated;filter:drop-shadow(0 0 8px #7b68ee) drop-shadow(0 0 16px #6495ed);"></canvas>
+
+<!-- PAGE 1 -->
+<div class="page active" id="page1"><div class="scene"><div class="sky"><div class="cloud cloud1"></div><div class="cloud cloud2"></div></div><div class="grass"></div><div class="content">
+<div class="invite-text pf">小想向你发出约会邀请</div>
+<div class="sub-text pf">是否接受？</div>
+<button class="pixel-btn small pf" id="btn-invite" style="margin-bottom:20px;background:var(--blue);color:var(--white);">✉ 发送邀请链接 ✉</button>
+<div id="invite-box" style="display:none;margin-bottom:10px;">
+<div style="display:flex;gap:8px;align-items:center;">
+<input type="text" id="invite-input" readonly style="font-size:11px;padding:8px;border:3px solid var(--dark);background:var(--white);width:280px;cursor:none;">
+<button class="pixel-btn small pf" id="btn-copy-invite" style="margin-top:0;">复制</button>
+</div>
+<div style="font-size:12px;color:var(--white);text-shadow:1px 1px 0 var(--dark);margin-top:6px;">把链接发给对方，让对方来接受邀请吧~</div>
+</div>
+<div class="door-wrap" id="door-wrap"><div class="door">
+<div class="door-panel"></div><div class="door-knob"></div>
+<svg class="door-vines" width="100%" height="100%" viewBox="0 0 100 140" preserveAspectRatio="none">
+<path d="M5 140L5 120L8 115L5 110L8 105L5 100L8 95L5 90L8 85L5 80L8 75L5 70L8 65L5 60L8 55L5 50L8 45L5 40L8 35L5 30L8 25L5 20L8 15L5 10L8 5L5 0" stroke="#1a4d2e" stroke-width="2" fill="none"/>
+<rect x="0" y="115" width="4" height="4" fill="#2d5a3d"/><rect x="2" y="113" width="4" height="4" fill="#1a4d2e"/>
+<rect x="0" y="95" width="4" height="4" fill="#2d5a3d"/><rect x="2" y="93" width="4" height="4" fill="#1a4d2e"/>
+<rect x="0" y="75" width="4" height="4" fill="#2d5a3d"/><rect x="2" y="73" width="4" height="4" fill="#1a4d2e"/>
+<rect x="0" y="55" width="4" height="4" fill="#2d5a3d"/><rect x="2" y="53" width="4" height="4" fill="#1a4d2e"/>
+<rect x="0" y="35" width="4" height="4" fill="#2d5a3d"/><rect x="2" y="33" width="4" height="4" fill="#1a4d2e"/>
+<path d="M95 140L95 125L92 120L95 115L92 110L95 105L92 100L95 95L92 90L95 85L92 80L95 75L92 70L95 65L92 60L95 55L92 50L95 45L92 40L95 35L92 30L95 25L92 20L95 15L92 10L95 5L92 0" stroke="#1a4d2e" stroke-width="2" fill="none"/>
+<rect x="96" y="120" width="4" height="4" fill="#2d5a3d"/><rect x="94" y="118" width="4" height="4" fill="#1a4d2e"/>
+<rect x="96" y="100" width="4" height="4" fill="#2d5a3d"/><rect x="94" y="98" width="4" height="4" fill="#1a4d2e"/>
+<rect x="96" y="80" width="4" height="4" fill="#2d5a3d"/><rect x="94" y="78" width="4" height="4" fill="#1a4d2e"/>
+<rect x="96" y="60" width="4" height="4" fill="#2d5a3d"/><rect x="94" y="58" width="4" height="4" fill="#1a4d2e"/>
+<rect x="96" y="40" width="4" height="4" fill="#2d5a3d"/><rect x="94" y="38" width="4" height="4" fill="#1a4d2e"/>
+<path d="M5 5L15 8L25 5L35 8L45 5L55 8L65 5L75 8L85 5L95 5" stroke="#1a4d2e" stroke-width="2" fill="none"/>
+<rect x="18" y="3" width="4" height="4" fill="#2d5a3d"/><rect x="20" y="1" width="4" height="4" fill="#1a4d2e"/>
+<rect x="48" y="3" width="4" height="4" fill="#2d5a3d"/><rect x="50" y="1" width="4" height="4" fill="#1a4d2e"/>
+<rect x="78" y="3" width="4" height="4" fill="#2d5a3d"/><rect x="80" y="1" width="4" height="4" fill="#1a4d2e"/>
+<rect x="12" y="108" width="3" height="3" fill="#9b59b6"/><rect x="11" y="107" width="3" height="3" fill="#8e44ad"/>
+<rect x="87" y="88" width="3" height="3" fill="#9b59b6"/><rect x="86" y="87" width="3" height="3" fill="#8e44ad"/>
+</svg></div></div>
+<button class="accept-btn pf" id="accept-btn">♥ 接受 ♥</button>
+<button class="reject-btn pf" id="reject-btn">✗ 拒绝 ✗</button>
+</div></div></div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page2"><div class="scene"><div class="sky"><div class="cloud cloud1"></div><div class="cloud cloud2"></div></div><div class="grass"></div><div class="content">
+<div class="pixel-card">
+<div class="corner-deco tl">✦</div><div class="corner-deco tr">✦</div><div class="corner-deco bl">✧</div><div class="corner-deco br">✧</div>
+<div class="title pf">✧ 选择你的见面幸运日吧 ✧</div>
+<div class="subtitle pf">选个好日子，一起去冒险！</div>
+<div class="date-picker">
+<div class="date-group"><div class="date-label">YEAR</div><select class="date-select pf" id="year-sel"></select></div>
+<div class="date-group"><div class="date-label">MONTH</div><select class="date-select pf" id="month-sel"></select></div>
+<div class="date-group"><div class="date-label">DAY</div><select class="date-select pf" id="day-sel"></select></div>
+</div>
+<div id="schedule-reminder" style="margin-top:20px;font-size:14px;color:var(--purple);opacity:0;transition:opacity 0.3s;"></div>
+<button class="pixel-btn pf" id="btn-date-ok">♡ 确认日期 ♡</button>
+</div></div></div></div>
+
+<!-- PAGE 3 -->
+<div class="page" id="page3"><div class="scene"><div class="sky"><div class="cloud cloud1"></div><div class="cloud cloud2"></div></div><div class="grass"></div><div class="content">
+<div class="pixel-card large">
+<div class="corner-deco tl">❋</div><div class="corner-deco tr">❋</div><div class="corner-deco bl">✿</div><div class="corner-deco br">✿</div>
+<div class="title pf" id="season-title">✧ 在夏天的美妙一天 ✧</div>
+<div class="subtitle pf">打算做什么呀？可以多选哦~</div>
+<div class="activities-grid" id="activities-grid"></div>
+<div class="custom-input-wrap"><span class="diy-label">DIY</span><input type="text" class="pf" id="custom-input" placeholder="还有想做的事？写在这里..." maxlength="20"></div>
+<button class="pixel-btn pf" id="btn-act-ok">♡ 确定计划 ♡</button>
+</div></div></div></div>
+
+<!-- PAGE 4 -->
+<div class="page" id="page4"><div class="scene"><div class="sky"><div class="cloud cloud1"></div><div class="cloud cloud2"></div></div><div class="grass"></div><div class="content">
+<div class="pixel-card poster-card">
+<div class="corner-deco tl">♥</div><div class="corner-deco tr">♥</div><div class="corner-deco bl">♥</div><div class="corner-deco br">♥</div>
+<div class="poster-header">★ DATE PLAN ★</div>
+<div class="poster-date" id="poster-date">2026 / 07 / 13</div>
+<div class="poster-season pf" id="poster-season">☀ 夏日约会 ☀</div>
+<div class="poster-divider"></div>
+<div class="poster-label pf">我们打算：</div>
+<div class="poster-activities" id="poster-activities"></div>
+<div class="poster-divider"></div>
+<div class="poster-scene" id="poster-scene">
+<div class="poster-orbit" id="poster-orbit"></div>
+<div class="poster-couple">
+<!-- Female left, facing left, long black hair, purple dress, dark brown boots -->
+<svg class="poster-person" id="person-f" width="55" height="110" viewBox="0 0 18 40">
+<!-- Round head outline -->
+<rect x="6" y="1" width="6" height="1" fill="#1a1a2e"/>
+<rect x="5" y="2" width="8" height="1" fill="#1a1a2e"/>
+<rect x="4" y="3" width="2" height="1" fill="#1a1a2e"/>
+<rect x="12" y="3" width="2" height="1" fill="#1a1a2e"/>
+<rect x="4" y="4" width="1" height="2" fill="#1a1a2e"/>
+<rect x="13" y="4" width="1" height="2" fill="#1a1a2e"/>
+<rect x="4" y="6" width="2" height="1" fill="#1a1a2e"/>
+<rect x="12" y="6" width="2" height="1" fill="#1a1a2e"/>
+<!-- Face (skin) -->
+<rect x="5" y="3" width="8" height="4" fill="#FFDAB9"/>
+<!-- Long hair (extends down) -->
+<rect x="4" y="3" width="2" height="8" fill="#1a1a2e"/>
+<rect x="12" y="3" width="2" height="6" fill="#1a1a2e"/>
+<!-- Eye (facing left) -->
+<rect x="5" y="4" width="1" height="1" fill="#1a1a2e"/>
+<!-- Cheek blush -->
+<rect x="5" y="5" width="1" height="1" fill="#FFB6C1"/>
+<!-- Mouth -->
+<rect x="5" y="6" width="2" height="1" fill="#FF9999"/>
+<!-- Neck -->
+<rect x="7" y="7" width="4" height="1" fill="#FFDAB9"/>
+<!-- Purple dress (longer, more detailed) -->
+<rect x="5" y="8" width="8" height="2" fill="#9B59B6"/>
+<rect x="4" y="10" width="10" height="3" fill="#9B59B6"/>
+<rect x="4" y="13" width="10" height="3" fill="#8E44AD"/>
+<rect x="5" y="16" width="8" height="4" fill="#9B59B6"/>
+<rect x="6" y="20" width="6" height="2" fill="#8E44AD"/>
+<!-- Left arm (free, swinging) -->
+<rect x="3" y="9" width="2" height="2" fill="#9B59B6"/>
+<rect x="2" y="11" width="2" height="3" fill="#FFDAB9"/>
+<rect x="2" y="14" width="1" height="2" fill="#FFDAB9"/>
+<!-- Right arm (reaching to hold hands with male) -->
+<rect x="13" y="9" width="2" height="2" fill="#9B59B6"/>
+<rect x="14" y="11" width="2" height="4" fill="#FFDAB9"/>
+<!-- Legs with boots -->
+<g id="f-legs">
+<rect x="6" y="22" width="2" height="5" fill="#FFDAB9"/>
+<rect x="10" y="22" width="2" height="5" fill="#FFDAB9"/>
+<rect x="5" y="27" width="3" height="4" fill="#5C4033"/>
+<rect x="10" y="27" width="3" height="4" fill="#5C4033"/>
+<rect x="5" y="31" width="4" height="1" fill="#3D2817"/>
+<rect x="10" y="31" width="4" height="1" fill="#3D2817"/>
+</g>
+</svg>
+<!-- Male right, facing left, black short hair, blue shirt, khaki pants -->
+<svg class="poster-person" id="person-m" width="55" height="110" viewBox="0 0 18 40">
+<!-- Round head outline -->
+<rect x="6" y="1" width="6" height="1" fill="#1a1a2e"/>
+<rect x="5" y="2" width="8" height="1" fill="#1a1a2e"/>
+<rect x="4" y="3" width="1" height="3" fill="#1a1a2e"/>
+<rect x="13" y="3" width="1" height="3" fill="#1a1a2e"/>
+<rect x="5" y="6" width="1" height="1" fill="#1a1a2e"/>
+<rect x="12" y="6" width="1" height="1" fill="#1a1a2e"/>
+<rect x="6" y="7" width="6" height="1" fill="#1a1a2e"/>
+<!-- Face (skin) -->
+<rect x="5" y="3" width="8" height="4" fill="#FFDAB9"/>
+<!-- Short hair -->
+<rect x="5" y="2" width="8" height="2" fill="#1a1a2e"/>
+<rect x="4" y="3" width="1" height="2" fill="#1a1a2e"/>
+<!-- Eye (facing left) -->
+<rect x="5" y="4" width="1" height="1" fill="#1a1a2e"/>
+<!-- Mouth -->
+<rect x="5" y="6" width="2" height="1" fill="#FF9999"/>
+<!-- Neck -->
+<rect x="7" y="7" width="4" height="1" fill="#FFDAB9"/>
+<!-- Blue shirt (more detailed) -->
+<rect x="5" y="8" width="8" height="2" fill="#4A90E2"/>
+<rect x="4" y="10" width="10" height="4" fill="#5DA3E8"/>
+<rect x="5" y="14" width="8" height="2" fill="#4A90E2"/>
+<!-- Collar detail -->
+<rect x="7" y="8" width="4" height="1" fill="#FFFFFF"/>
+<!-- Left arm (reaching to hold hands with female) -->
+<rect x="3" y="9" width="2" height="2" fill="#4A90E2"/>
+<rect x="2" y="11" width="2" height="4" fill="#FFDAB9"/>
+<!-- Right arm (free, swinging) -->
+<rect x="13" y="9" width="2" height="2" fill="#4A90E2"/>
+<rect x="14" y="11" width="2" height="3" fill="#FFDAB9"/>
+<rect x="15" y="14" width="1" height="2" fill="#FFDAB9"/>
+<!-- Khaki pants -->
+<rect x="5" y="16" width="8" height="2" fill="#C3B091"/>
+<rect x="5" y="18" width="8" height="4" fill="#B8A082"/>
+<g id="m-legs">
+<rect x="5" y="22" width="3" height="5" fill="#C3B091"/>
+<rect x="10" y="22" width="3" height="5" fill="#C3B091"/>
+<!-- Shoes -->
+<rect x="4" y="27" width="4" height="3" fill="#4A4A4A"/>
+<rect x="10" y="27" width="4" height="3" fill="#4A4A4A"/>
+<rect x="4" y="30" width="5" height="1" fill="#2A2A2A"/>
+<rect x="10" y="30" width="5" height="1" fill="#2A2A2A"/>
+</g>
+</svg>
+<!-- Connected hands in the middle - represented by overlapping arms -->
+</div>
+</div>
+<div class="poster-footer">MADE WITH ♡ BY 小</div>
+</div>
+<div class="share-section">
+<button class="pixel-btn small pf" id="btn-restart">↺ 重新制作</button>
+<button class="pixel-btn small pf" id="btn-calendar" style="background:var(--purple);color:var(--white);">📅 日程表</button>
+</div>
+</div></div></div>
+
+<!-- Calendar Modal -->
+<div id="calendar-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:10000;justify-content:center;align-items:center;">
+<div class="pixel-card" style="max-width:700px;width:90%;max-height:90vh;overflow-y:auto;padding:30px;">
+<div class="title pf">📅 我的约会日程</div>
+<div id="calendar-nav" style="display:flex;justify-content:space-between;align-items:center;margin:20px 0;">
+<button class="pixel-btn small pf" id="cal-prev" style="margin:0;">◀</button>
+<div class="pf" style="font-size:24px;font-weight:bold;" id="cal-month-title">2026年7月</div>
+<button class="pixel-btn small pf" id="cal-next" style="margin:0;">▶</button>
+</div>
+<div id="calendar-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:20px 0;">
+<div class="pf" style="text-align:center;font-weight:bold;color:var(--purple);">日</div>
+<div class="pf" style="text-align:center;font-weight:bold;color:var(--purple);">一</div>
+<div class="pf" style="text-align:center;font-weight:bold;color:var(--purple);">二</div>
+<div class="pf" style="text-align:center;font-weight:bold;color:var(--purple);">三</div>
+<div class="pf" style="text-align:center;font-weight:bold;color:var(--purple);">四</div>
+<div class="pf" style="text-align:center;font-weight:bold;color:var(--purple);">五</div>
+<div class="pf" style="text-align:center;font-weight:bold;color:var(--purple);">六</div>
+</div>
+<button class="pixel-btn pf" id="btn-close-calendar">关闭</button>
+</div>
+</div>
+
+<div id="walkers"></div>
+<div id="door-overlay" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#000;opacity:0;pointer-events:none;z-index:9998;transition:opacity .8s ease-in-out;"></div>
+
+<script>
+// 状态管理
+const state = {
+  year: 2026,
+  month: 7,
+  day: 13,
+  activities: [],
+  schedules: []
+};
+
+// Supabase 配置
+const SUPABASE_URL = 'https://gujgjahiaclhwpfltchw.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1amdqYWhpYWNsaHdwZmx0Y2h3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5MjYxOTcsImV4cCI6MjA5OTUwMjE5N30.xa7Fod0GgeAHvP4eahLKGgyrCCr57KVsQcou8vH3gs0';
+
+// Token 验证
+let isAuthorized = false;
+
+async function checkToken() {
+  const params = new URLSearchParams(location.search);
+  const token = params.get('token');
+  
+  if (!token) {
+    show404();
+    return false;
+  }
+  
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/invite_tokens?token=eq.${token}&active=eq.true&select=id`,
+      {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+    
+    const data = await response.json();
+    
+    if (data.length === 0) {
+      show404();
+      return false;
+    }
+    
+    isAuthorized = true;
+    return true;
+  } catch (error) {
+    console.error('Token 验证失败:', error);
+    show404();
+    return false;
+  }
+}
+
+function show404() {
+  document.body.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:monospace;background:#1a0a2e;color:#fff;text-align:center;"><h1 style="font-size:48px;margin-bottom:20px;">404</h1><p style="font-size:24px;margin-bottom:30px;">页面不存在</p><p style="font-size:16px;opacity:0.7;">该链接已失效或无效</p></div>';
+}
+
+async function generateInviteToken() {
+  const token = 'invite-' + Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
+  
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/invite_tokens`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ token: token })
+    });
+    
+    return token;
+  } catch (error) {
+    console.error('生成 token 失败:', error);
+    return null;
+  }
+}
+
+// 页面初始化
+(async function() {
+  const authorized = await checkToken();
+  
+  if (authorized) {
+    // 加载日程数据
+    await loadSchedules();
+    
+    // 初始化应用
+    initApp();
+  }
+})();
+
+// 从 Supabase 加载日程
+async function loadSchedules() {
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/schedules?select=*&order=year.asc,month.asc,day.asc`, {
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    
+    if (!response.ok) throw new Error('加载失败');
+    
+    const data = await response.json();
+    state.schedules = data.map(item => ({
+      year: item.year,
+      month: item.month,
+      day: item.day,
+      activities: item.activities,
+      id: item.id
+    }));
+    
+    console.log('已加载', state.schedules.length, '条日程');
+  } catch (error) {
+    console.error('加载日程失败:', error);
+  }
+}
+
+// 保存日程到 Supabase
+async function saveSchedule(schedule) {
+  try {
+    // 先查询是否已存在
+    const checkResponse = await fetch(
+      `${SUPABASE_URL}/rest/v1/schedules?select=id&year=eq.${schedule.year}&month=eq.${schedule.month}&day=eq.${schedule.day}`,
+      {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+    
+    const existing = await checkResponse.json();
+    
+    if (existing.length > 0) {
+      // 更新现有日程
+      const updateResponse = await fetch(
+        `${SUPABASE_URL}/rest/v1/schedules?id=eq.${existing[0].id}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ activities: schedule.activities })
+        }
+      );
+      
+      if (!updateResponse.ok) throw new Error('更新失败');
+      console.log('更新日程成功');
+    } else {
+      // 插入新日程
+      const insertResponse = await fetch(
+        `${SUPABASE_URL}/rest/v1/schedules`,
+        {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            year: schedule.year,
+            month: schedule.month,
+            day: schedule.day,
+            activities: schedule.activities
+          })
+        }
+      );
+      
+      if (!insertResponse.ok) throw new Error('插入失败');
+      console.log('插入日程成功');
+    }
+    
+    // 重新加载日程
+    await loadSchedules();
+    return true;
+  } catch (error) {
+    console.error('保存日程失败:', error);
+    return false;
+  }
+}
+
+// 删除日程
+async function deleteSchedule(year, month, day) {
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/schedules?year=eq.${year}&month=eq.${month}&day=eq.${day}`,
+      {
+        method: 'DELETE',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+    
+    if (!response.ok) throw new Error('删除失败');
+    
+    // 重新加载日程
+    await loadSchedules();
+    return true;
+  } catch (error) {
+    console.error('删除日程失败:', error);
+    return false;
+  }
+}
+
+// 应用初始化函数
+function goToPage(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page' + n).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function getSeason(month) {
+  if (month >= 3 && month <= 5) return { cn: '春天', icon: '🌸', en: 'spring' };
+  if (month >= 6 && month <= 8) return { cn: '夏天', icon: '☀️', en: 'summer' };
+  if (month >= 9 && month <= 11) return { cn: '秋天', icon: '🍂', en: 'autumn' };
+  return { cn: '冬天', icon: '❄️', en: 'winter' };
+}
+
+function initApp() {
+  // 初始化光标
+  const cc=document.getElementById('cursor'),cx=cc.getContext('2d');
+  (function(){cx.clearRect(0,0,48,48);const p=4,pts=[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[2,2],[2,3],[2,4],[2,5],[2,6],[3,3],[3,4],[3,5],[3,6],[3,7],[4,4],[4,5],[4,6],[4,7],[5,5],[5,6],[5,7],[6,6],[6,7],[7,7]];
+  cx.fillStyle='#7b68ee';pts.forEach(([x,y])=>cx.fillRect(x*p+2,y*p+2,p,p));
+  cx.fillStyle='#fff';[[0,0],[0,1],[1,1],[0,2],[2,2],[0,3],[3,3],[0,4],[0,5],[0,6],[0,7]].forEach(([x,y])=>cx.fillRect(x*p+2,y*p+2,p,p));
+  cx.fillStyle='#6495ed';[[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[1,7],[2,7],[3,7],[4,7],[5,4],[6,5],[4,8],[5,8],[6,8],[7,8],[8,8]].forEach(([x,y])=>cx.fillRect(x*p+2,y*p+2,p,p));})();
+  document.addEventListener('mousemove',e=>{cc.style.left=(e.clientX-8)+'px';cc.style.top=(e.clientY-8)+'px'});
+  
+  // 初始化页面1
+  (function(){const a=document.getElementById('accept-btn'),r=document.getElementById('reject-btn'),dw=document.getElementById('door-wrap'),ov=document.getElementById('door-overlay');
+  let mx=innerWidth/2,my=innerHeight/2,bx=innerWidth/2,by=innerHeight/2-150,on=true;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+  function chase(){if(!on)return;bx+=(mx-bx)*.08;by+=(my+20-by)*.08;a.style.left=(bx-a.offsetWidth/2)+'px';a.style.top=(by-a.offsetHeight/2)+'px';requestAnimationFrame(chase)}
+  chase();
+  let rc=0;const rt=['点不到拒绝的哦~','再试试？','不接受哦~','嘻嘻~'];
+  r.addEventListener('click',()=>{r.textContent=rt[rc%rt.length];rc++;r.style.opacity=Math.max(.2,.6-rc*.1)});
+  a.addEventListener('click',()=>{on=false;dw.classList.add('zooming');ov.style.opacity='1';setTimeout(()=>{goToPage(2);dw.classList.remove('zooming');ov.style.opacity='0';initDatePicker()},1400)});
+  window.resumePage1Chase=()=>{on=true;chase()}})();
+  
+  // 初始化行走动画
+  (function(){const c=document.getElementById('walkers');
+  const sp={
+  cat:`<svg width="36" height="36" viewBox="0 0 10 10"><rect x="2" y="1" width="1" height="1" fill="#888"/><rect x="7" y="1" width="1" height="1" fill="#888"/><rect x="2" y="2" width="6" height="1" fill="#aaa"/><rect x="1" y="3" width="8" height="3" fill="#aaa"/><rect x="2" y="4" width="1" height="1" fill="#000"/><rect x="7" y="4" width="1" height="1" fill="#000"/><rect x="4" y="5" width="2" height="1" fill="#ffb6c1"/><rect x="1" y="6" width="8" height="2" fill="#aaa"/><rect x="1" y="8" width="2" height="1" fill="#888"/><rect x="7" y="8" width="2" height="1" fill="#888"/></svg>`,
+  potato:`<svg width="36" height="36" viewBox="0 0 10 10"><rect x="3" y="1" width="4" height="1" fill="#8B7355"/><rect x="2" y="2" width="6" height="1" fill="#A0826D"/><rect x="1" y="3" width="8" height="4" fill="#A0826D"/><rect x="2" y="4" width="2" height="1" fill="#000"/><rect x="6" y="4" width="2" height="1" fill="#000"/><rect x="3" y="5" width="4" height="1" fill="#FF6B6B"/><rect x="2" y="7" width="6" height="1" fill="#8B7355"/><rect x="3" y="8" width="2" height="1" fill="#8B7355"/><rect x="5" y="8" width="2" height="1" fill="#8B7355"/></svg>`,
+  dog:`<svg width="36" height="36" viewBox="0 0 10 10"><rect x="1" y="2" width="2" height="2" fill="#8B6914"/><rect x="7" y="2" width="2" height="2" fill="#8B6914"/><rect x="2" y="3" width="6" height="3" fill="#D4A017"/><rect x="3" y="4" width="1" height="1" fill="#000"/><rect x="6" y="4" width="1" height="1" fill="#000"/><rect x="4" y="5" width="2" height="1" fill="#FF6B6B"/><rect x="2" y="6" width="6" height="2" fill="#D4A017"/><rect x="2" y="8" width="2" height="1" fill="#8B6914"/><rect x="6" y="8" width="2" height="1" fill="#8B6914"/></svg>`,
+  bird:`<svg width="32" height="32" viewBox="0 0 12 10"><rect x="4" y="2" width="4" height="2" fill="#4A90E2"/><rect x="3" y="3" width="6" height="3" fill="#4A90E2"/><rect x="5" y="4" width="1" height="1" fill="#000"/><rect x="8" y="4" width="2" height="1" fill="#FFA500"/><rect x="2" y="5" width="2" height="2" fill="#4A90E2"/><rect x="8" y="5" width="2" height="2" fill="#4A90E2"/><rect x="5" y="6" width="2" height="1" fill="#4A90E2"/></svg>`,
+  butterfly:`<svg width="30" height="30" viewBox="0 0 10 10"><rect x="4" y="3" width="2" height="4" fill="#333"/><rect x="2" y="2" width="2" height="2" fill="#FF69B4"/><rect x="6" y="2" width="2" height="2" fill="#FF69B4"/><rect x="1" y="4" width="3" height="3" fill="#FF69B4"/><rect x="6" y="4" width="3" height="3" fill="#FF69B4"/><rect x="2" y="7" width="2" height="2" fill="#FF69B4"/><rect x="6" y="7" width="2" height="2" fill="#FF69B4"/></svg>`};
+  [{s:sp.cat,t:'ground-right',b:'38%',d:0,dur:25},{s:sp.potato,t:'ground-left',b:'38%',d:-8,dur:30},{s:sp.dog,t:'ground-right',b:'39%',d:-15,dur:28},{s:sp.potato,t:'ground-left',b:'38%',d:-22,dur:26},{s:sp.bird,t:'fly-zigzag',tp:'15%',d:-5,dur:20},{s:sp.butterfly,t:'fly-zigzag',tp:'20%',d:-12,dur:22},{s:sp.bird,t:'fly-diagonal',tp:'10%',d:-18,dur:35},{s:sp.butterfly,t:'fly-diagonal',tp:'25%',d:-25,dur:32}].forEach(cfg=>{
+  const w=document.createElement('div');w.className='walker '+cfg.t;w.innerHTML=cfg.s;
+  if(cfg.t.startsWith('ground-'))w.style.bottom=cfg.b;else w.style.top=cfg.tp;
+  w.style.animationDelay=cfg.d+'s';w.style.animationDuration=cfg.dur+'s';
+  c.appendChild(w)});
+  function um(){const p1=document.getElementById('page1');if(p1.classList.contains('active')){document.getElementById('walkers').style.maskImage='linear-gradient(to right,transparent 35%,black 45%,black 55%,transparent 65%)';document.getElementById('walkers').style.webkitMaskImage='linear-gradient(to right,transparent 35%,black 45%,black 55%,transparent 65%)'}else{document.getElementById('walkers').style.maskImage='none';document.getElementById('walkers').style.webkitMaskImage='none'}}
+  new MutationObserver(um).observe(document.getElementById('page1'),{attributes:true,attributeFilter:['class']});um()})();
+}
+
+// PAGE 2
+let dateDone=false;
+function initDatePicker(){if(dateDone)return;dateDone=true;
+const ys=document.getElementById('year-sel'),ms=document.getElementById('month-sel'),ds=document.getElementById('day-sel');
+const reminder=document.getElementById('schedule-reminder');
+for(let y=2026;y<=2035;y++){const o=document.createElement('option');o.value=y;o.textContent=y;if(y===2026)o.selected=true;ys.appendChild(o)}
+for(let m=1;m<=12;m++){const o=document.createElement('option');o.value=m;o.textContent=String(m).padStart(2,'0');if(m===7)o.selected=true;ms.appendChild(o)}
+function fillDays(){const y=+ys.value,m=+ms.value;let mx=31;if([4,6,9,11].includes(m))mx=30;else if(m===2){const lp=(y%4===0&&y%100!==0)||(y%400===0);mx=lp?29:28}
+const cur=+ds.value||13;ds.innerHTML='';for(let d=1;d<=mx;d++){const o=document.createElement('option');o.value=d;o.textContent=String(d).padStart(2,'0');if(d===cur||d===13)o.selected=true;ds.appendChild(o)}}
+fillDays();ys.addEventListener('change',()=>{fillDays();checkSchedule()});ms.addEventListener('change',()=>{fillDays();checkSchedule()});ds.addEventListener('change',checkSchedule);
+function checkSchedule(){
+  const y=+ys.value,m=+ms.value,d=+ds.value;
+  const selDate=new Date(y,m-1,d);
+  const today=new Date();today.setHours(0,0,0,0);
+  const hasSchedule=state.schedules.find(s=>s.year===y&&s.month===m&&s.day===d);
+  if(hasSchedule&&selDate>=today){
+    reminder.innerHTML=`💕 在${y}年${m}月${d}日已经有约了哦~<br>活动：${hasSchedule.activities.join('、')}`;
+    reminder.style.opacity='1';
+  }else{
+    reminder.style.opacity='0';
+  }
+}
+checkSchedule();
+document.getElementById('btn-date-ok').addEventListener('click',()=>{state.year=+ys.value;state.month=+ms.value;state.day=+ds.value;goToPage(3);initActivities()})}
+
+// PAGE 3
+let actDone=false;
+function initActivities(){if(actDone)return;actDone=true;
+const s=getSeason(state.month);document.getElementById('season-title').textContent='✧ 在'+s.cn+'的美妙一天 ✧';
+const acts=[{i:'🎬',t:'看电影'},{i:'🚶',t:'散步'},{i:'🎨',t:'做手工'},{i:'🖼️',t:'看展'},{i:'🚴',t:'骑车'},{i:'☕',t:'喝咖啡'},{i:'📖',t:'看书'},{i:'📚',t:'学习'},{i:'🛍️',t:'买买买'},{i:'✨',t:'尝试新事物'},{i:'🌳',t:'逛公园'},{i:'🧺',t:'野餐'},{i:'📸',t:'拍照打卡'},{i:'🍰',t:'吃甜品'},{i:'🎢',t:'去游乐场'},{i:'🍞',t:'DIY烘焙'},{i:'🐠',t:'去水族馆'},{i:'📚',t:'逛书店'},{i:'🎵',t:'听live'},{i:'🍳',t:'做料理'},{i:'🌅',t:'看日落'},{i:'🏮',t:'逛夜市'},{i:'♨️',t:'泡温泉'},{i:'🪁',t:'放风筝'},{i:'✈️',t:'旅行'},{i:'🛏️',t:'一起睡觉'}];
+const se={spring:'🌸 赏花',summer:'🏖️ 去海边',autumn:'🍁 踩落叶',winter:'⛄ 堆雪人'};const[si,st]=se[s.en].split(' ');acts.push({i:si,t:st});
+const g=document.getElementById('activities-grid');g.innerHTML='';
+acts.forEach(a=>{const d=document.createElement('div');d.className='activity-item';d.innerHTML=`<div class="activity-icon">${a.i}</div><div class="activity-text pf">${a.t}</div>`;
+d.addEventListener('click',()=>{d.classList.toggle('selected');if(d.classList.contains('selected')){if(!state.activities.includes(a.t))state.activities.push(a.t)}else{state.activities=state.activities.filter(x=>x!==a.t)}});g.appendChild(d)});
+document.getElementById('btn-act-ok').addEventListener('click',()=>{const c=document.getElementById('custom-input').value.trim();if(c)state.activities.push(c);if(!state.activities.length){alert('至少选一个活动吧~');return}goToPage(4);buildPoster()})}
+
+// PAGE 4
+const actIcons={'看电影':'🎬','散步':'🚶','做手工':'🎨','看展':'🖼️','骑车':'🚴','喝咖啡':'☕','看书':'📖','学习':'📚','买买买':'🛍️','尝试新事物':'✨','逛公园':'🌳','野餐':'🧺','拍照打卡':'📸','吃甜品':'🍰','去游乐场':'🎢','DIY烘焙':'🍞','去水族馆':'🐠','逛书店':'📚','听live':'🎵','做料理':'🍳','看日落':'🌅','逛夜市':'🏮','泡温泉':'♨️','放风筝':'🪁','旅行':'✈️','一起睡觉':'🛏️','赏花':'🌸','去海边':'🏖️','踩落叶':'🍁','堆雪人':'⛄'};
+
+const orbitSprites=[
+`<svg width="24" height="24" viewBox="0 0 10 10"><rect x="2" y="1" width="1" height="1" fill="#888"/><rect x="7" y="1" width="1" height="1" fill="#888"/><rect x="2" y="2" width="6" height="1" fill="#aaa"/><rect x="1" y="3" width="8" height="3" fill="#aaa"/><rect x="2" y="4" width="1" height="1" fill="#000"/><rect x="7" y="4" width="1" height="1" fill="#000"/><rect x="4" y="5" width="2" height="1" fill="#ffb6c1"/><rect x="1" y="6" width="8" height="2" fill="#aaa"/><rect x="1" y="8" width="2" height="1" fill="#888"/><rect x="7" y="8" width="2" height="1" fill="#888"/></svg>`,
+`<svg width="24" height="24" viewBox="0 0 10 10"><rect x="3" y="1" width="4" height="1" fill="#8B7355"/><rect x="2" y="2" width="6" height="1" fill="#A0826D"/><rect x="1" y="3" width="8" height="4" fill="#A0826D"/><rect x="2" y="4" width="2" height="1" fill="#000"/><rect x="6" y="4" width="2" height="1" fill="#000"/><rect x="3" y="5" width="4" height="1" fill="#FF6B6B"/><rect x="2" y="7" width="6" height="1" fill="#8B7355"/><rect x="3" y="8" width="2" height="1" fill="#8B7355"/><rect x="5" y="8" width="2" height="1" fill="#8B7355"/></svg>`,
+`<svg width="24" height="24" viewBox="0 0 10 10"><rect x="1" y="2" width="2" height="2" fill="#8B6914"/><rect x="7" y="2" width="2" height="2" fill="#8B6914"/><rect x="2" y="3" width="6" height="3" fill="#D4A017"/><rect x="3" y="4" width="1" height="1" fill="#000"/><rect x="6" y="4" width="1" height="1" fill="#000"/><rect x="4" y="5" width="2" height="1" fill="#FF6B6B"/><rect x="2" y="6" width="6" height="2" fill="#D4A017"/><rect x="2" y="8" width="2" height="1" fill="#8B6914"/><rect x="6" y="8" width="2" height="1" fill="#8B6914"/></svg>`,
+`<svg width="24" height="24" viewBox="0 0 10 10"><rect x="3" y="1" width="4" height="1" fill="#8B7355"/><rect x="2" y="2" width="6" height="1" fill="#A0826D"/><rect x="1" y="3" width="8" height="4" fill="#A0826D"/><rect x="2" y="4" width="2" height="1" fill="#000"/><rect x="6" y="4" width="2" height="1" fill="#000"/><rect x="3" y="5" width="4" height="1" fill="#FF6B6B"/><rect x="2" y="7" width="6" height="1" fill="#8B7355"/><rect x="3" y="8" width="2" height="1" fill="#8B7355"/><rect x="5" y="8" width="2" height="1" fill="#8B7355"/></svg>`,
+`<svg width="24" height="24" viewBox="0 0 12 10"><rect x="4" y="2" width="4" height="2" fill="#4A90E2"/><rect x="3" y="3" width="6" height="3" fill="#4A90E2"/><rect x="5" y="4" width="1" height="1" fill="#000"/><rect x="8" y="4" width="2" height="1" fill="#FFA500"/><rect x="2" y="5" width="2" height="2" fill="#4A90E2"/><rect x="8" y="5" width="2" height="2" fill="#4A90E2"/><rect x="5" y="6" width="2" height="1" fill="#4A90E2"/></svg>`,
+`<svg width="24" height="24" viewBox="0 0 10 10"><rect x="4" y="3" width="2" height="4" fill="#333"/><rect x="2" y="2" width="2" height="2" fill="#FF69B4"/><rect x="6" y="2" width="2" height="2" fill="#FF69B4"/><rect x="1" y="4" width="3" height="3" fill="#FF69B4"/><rect x="6" y="4" width="3" height="3" fill="#FF69B4"/><rect x="2" y="7" width="2" height="2" fill="#FF69B4"/><rect x="6" y="7" width="2" height="2" fill="#FF69B4"/></svg>`,
+`<svg width="24" height="24" viewBox="0 0 10 10"><rect x="2" y="1" width="1" height="1" fill="#888"/><rect x="7" y="1" width="1" height="1" fill="#888"/><rect x="2" y="2" width="6" height="1" fill="#aaa"/><rect x="1" y="3" width="8" height="3" fill="#aaa"/><rect x="2" y="4" width="1" height="1" fill="#000"/><rect x="7" y="4" width="1" height="1" fill="#000"/><rect x="4" y="5" width="2" height="1" fill="#ffb6c1"/><rect x="1" y="6" width="8" height="2" fill="#aaa"/><rect x="1" y="8" width="2" height="1" fill="#888"/><rect x="7" y="8" width="2" height="1" fill="#888"/></svg>`,
+`<svg width="24" height="24" viewBox="0 0 10 10"><rect x="3" y="1" width="4" height="1" fill="#8B7355"/><rect x="2" y="2" width="6" height="1" fill="#A0826D"/><rect x="1" y="3" width="8" height="4" fill="#A0826D"/><rect x="2" y="4" width="2" height="1" fill="#000"/><rect x="6" y="4" width="2" height="1" fill="#000"/><rect x="3" y="5" width="4" height="1" fill="#FF6B6B"/><rect x="2" y="7" width="6" height="1" fill="#8B7355"/><rect x="3" y="8" width="2" height="1" fill="#8B7355"/><rect x="5" y="8" width="2" height="1" fill="#8B7355"/></svg>`
+];
+
+// Leg walking animation for couple
+(function legAnim(){
+  let frame=0;
+  setInterval(()=>{
+    frame++;
+    const fLegs=document.getElementById('f-legs');
+    const mLegs=document.getElementById('m-legs');
+    if(!fLegs||!mLegs)return;
+    const off=Math.sin(frame*.15)*2;
+    // Female legs - boots swing
+    const fLeg1=fLegs.children[0];
+    const fLeg2=fLegs.children[1];
+    const fBoot1=fLegs.children[2];
+    const fBoot2=fLegs.children[3];
+    fLeg1.setAttribute('transform',`translate(${off},0)`);
+    fLeg2.setAttribute('transform',`translate(${-off},0)`);
+    fBoot1.setAttribute('transform',`translate(${off},0)`);
+    fBoot2.setAttribute('transform',`translate(${-off},0)`);
+    fBoot1.nextElementSibling.setAttribute('transform',`translate(${off},0)`);
+    fBoot2.nextElementSibling.setAttribute('transform',`translate(${-off},0)`);
+    // Male legs swing
+    const mLeg1=mLegs.children[0];
+    const mLeg2=mLegs.children[1];
+    const mShoe1=mLegs.children[2];
+    const mShoe2=mLegs.children[3];
+    mLeg1.setAttribute('transform',`translate(${-off},0)`);
+    mLeg2.setAttribute('transform',`translate(${off},0)`);
+    mShoe1.setAttribute('transform',`translate(${-off},0)`);
+    mShoe2.setAttribute('transform',`translate(${off},0)`);
+    mShoe1.nextElementSibling.setAttribute('transform',`translate(${-off},0)`);
+    mShoe2.nextElementSibling.setAttribute('transform',`translate(${off},0)`);
+  },60);
+})();
+
+function buildPoster(){
+  const s=getSeason(state.month);
+  // Save to schedules (Supabase)
+  if(state.activities.length>0){
+    const newSchedule = {year:state.year,month:state.month,day:state.day,activities:[...state.activities]};
+    saveSchedule(newSchedule);
+  }
+  document.getElementById('poster-date').textContent=state.year+' / '+String(state.month).padStart(2,'0')+' / '+String(state.day).padStart(2,'0');
+  document.getElementById('poster-season').textContent=s.icon+' '+s.cn+'约会 '+s.icon;
+  const ac=document.getElementById('poster-activities');ac.innerHTML='';
+  state.activities.forEach((a,i)=>{const el=document.createElement('span');el.className='poster-activity-icon';el.textContent=actIcons[a]||'✨';el.style.animationDelay=(i*.1)+'s';el.title=a;ac.appendChild(el)});
+  
+  // Orbit animals - gather animation
+  const oc=document.getElementById('poster-orbit');oc.innerHTML='';
+  const cx=100,cy=50,rx=85,ry=40;
+  orbitSprites.forEach((sp,i)=>{
+    const el=document.createElement('div');
+    el.className='poster-orbit-animal gathering';
+    el.innerHTML=sp;
+    // Start from random offscreen position
+    const startX=Math.random()>.5?-80:280;
+    const startY=Math.random()*200-50;
+    el.style.left=startX+'px';el.style.top=startY+'px';
+    el.style.margin='0';
+    oc.appendChild(el);
+    // After a frame, transition to orbit position
+    const angle=(i/orbitSprites.length)*Math.PI*2;
+    setTimeout(()=>{
+      const tx=cx+Math.cos(angle)*rx-12;
+      const ty=cy+Math.sin(angle)*ry-12;
+      el.style.left=tx+'px';el.style.top=ty+'px';
+    },50);
+    // After gather animation completes, start orbiting
+    setTimeout(()=>{
+      el.classList.remove('gathering');
+      el.style.left='50%';el.style.top='50%';el.style.margin='-12px 0 0 -12px';
+      el.style.transform=`translate(${Math.cos(angle)*rx}px, ${Math.sin(angle)*ry}px)`;
+      // Start continuous orbit via JS
+      orbitAnimal(el,i,orbitSprites.length);
+    },1400);
+  });
+}
+
+function orbitAnimal(el,idx,total){
+  const cx=0,cy=0,rx=85,ry=40;
+  const speed=0.008;
+  let angle=(idx/total)*Math.PI*2;
+  function tick(){
+    angle+=speed;
+    const x=Math.cos(angle)*rx;
+    const y=Math.sin(angle)*ry;
+    // Flip sprite when on bottom half (behind)
+    const behind=Math.sin(angle)>0;
+    el.style.transform=`translate(${x}px,${y}px) scaleY(${behind?.6:1})`;
+    el.style.zIndex=behind?'1':'3';
+    el.style.opacity=behind?.6:1;
+    requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+document.getElementById('btn-restart').addEventListener('click',()=>{
+  state.activities=[];actDone=false;dateDone=false;
+  document.getElementById('custom-input').value='';
+  goToPage(1);if(window.resumePage1Chase)window.resumePage1Chase();
+});
+
+// PAGE 1: Invite button - generate invite link
+document.getElementById('btn-invite').addEventListener('click',async()=>{
+  // Generate invite link with token
+  const token = await generateInviteToken();
+  
+  if (!token) {
+    alert('生成邀请链接失败，请重试');
+    return;
+  }
+  
+  // Generate invite link
+  let inviteUrl;
+  
+  // Check if running in iframe or preview environment
+  const isInIframe = window.self !== window.top;
+  const isPreview = location.protocol === 'about:' || location.origin === 'null' || !location.origin;
+  
+  if (isInIframe || isPreview) {
+    // In preview/iframe, show a message
+    inviteUrl = '请在发布后分享此链接';
+    const inviteInput=document.getElementById('invite-input');
+    inviteInput.value=inviteUrl;
+    inviteInput.style.color='#999';
+    document.getElementById('invite-box').style.display='block';
+    
+    // Show additional info
+    const infoDiv = document.createElement('div');
+    infoDiv.style.cssText = 'font-size:12px;color:#ff6b6b;margin-top:8px;';
+    infoDiv.textContent = '💡 提示：发布应用后，邀请链接将自动生效。';
+    document.getElementById('invite-box').appendChild(infoDiv);
+  } else {
+    // Normal environment
+    inviteUrl = location.origin + location.pathname + '?token=' + token;
+    const inviteInput=document.getElementById('invite-input');
+    inviteInput.value=inviteUrl;
+    inviteInput.style.color='';
+    document.getElementById('invite-box').style.display='block';
+  }
+});
+
+document.getElementById('btn-copy-invite').addEventListener('click',async()=>{
+  const input=document.getElementById('invite-input');
+  const b=document.getElementById('btn-copy-invite');
+  try{
+    await navigator.clipboard.writeText(input.value);
+    b.textContent='已复制!';
+    setTimeout(()=>b.textContent='复制',1500);
+  }catch(e){
+    input.select();
+    input.setSelectionRange(0,99999);
+    alert('请手动按 Ctrl+C (或 Cmd+Mac) 复制链接');
+  }
+});
+
+// Calendar functionality
+let calYear=state.year,calMonth=state.month;
+function renderCalendar(){
+  const grid=document.getElementById('calendar-grid');
+  // Clear previous days (keep headers)
+  while(grid.children.length>7)grid.removeChild(grid.lastChild);
+  
+  const firstDay=new Date(calYear,calMonth-1,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth,0).getDate();
+  
+  // Empty cells before first day
+  for(let i=0;i<firstDay;i++){
+    const empty=document.createElement('div');
+    empty.className='cal-day-empty';
+    grid.appendChild(empty);
+  }
+  
+  // Days
+  for(let d=1;d<=daysInMonth;d++){
+    const cell=document.createElement('div');
+    cell.className='cal-day';
+    cell.dataset.day=d;
+    
+    // Check if this day has a schedule
+    const schedule=state.schedules.find(s=>s.year===calYear&&s.month===calMonth&&s.day===d);
+    if(schedule){
+      cell.classList.add('has-schedule');
+      cell.innerHTML=`<div class="day-num">${d}</div><div class="activity-icons">${schedule.activities.map(a=>`<span>${actIcons[a]||'✨'}</span>`).join('')}</div><div style="font-size:10px;color:#666;margin-top:4px;">双击删除</div>`;
+      cell.ondblclick=async()=>{
+        cell.classList.add('deleting');
+        setTimeout(async()=>{
+          const success = await deleteSchedule(calYear, calMonth, d);
+          if(success) {
+            await loadSchedules(); // 重新加载以获取最新数据
+            renderCalendar();
+          }
+        },300);
+      };
+    }else{
+      cell.innerHTML=`<div class="day-num">${d}</div>`;
+    }
+    
+    grid.appendChild(cell);
+  }
+  
+  document.getElementById('cal-month-title').textContent=`${calYear}年${calMonth}月`;
+}
+
+document.getElementById('btn-calendar').addEventListener('click',async()=>{
+  calYear=state.year;calMonth=state.month;
+  await loadSchedules(); // 先加载最新数据
+  renderCalendar();
+  document.getElementById('calendar-modal').style.display='flex';
+});
+
+document.getElementById('btn-close-calendar').addEventListener('click',()=>{
+  document.getElementById('calendar-modal').style.display='none';
+});
+
+document.getElementById('cal-prev').addEventListener('click',()=>{
+  calMonth--;
+  if(calMonth<1){calMonth=12;calYear--;}
+  renderCalendar();
+});
+
+document.getElementById('cal-next').addEventListener('click',()=>{
+  calMonth++;
+  if(calMonth>12){calMonth=1;calYear++;}
+  renderCalendar();
+});
+
+</script>
+</body>
+</html>
